@@ -17,7 +17,16 @@ input()
 
 data = []
 
-for page in range(1, 181):
+search_for = ["Interview Shortlist", "Extended Shortlist", "Extended Interview Shortlist"]
+
+driver.get(f"https://campus.placements.iitb.ac.in/blog/internship/?paged=1")
+
+# Check the number of total pages
+page_list = driver.find_elements(By.CSS_SELECTOR, '[class = "page-numbers"]')
+
+total_pages = page_list[len(page_list) - 1].text.split("\n")[1].strip()
+
+for page in range(1, int(total_pages) + 1):
 
     print("Scraping page", page)
 
@@ -39,26 +48,32 @@ for page in range(1, 181):
         title = post.find("h2").text.strip()
         company = title.split("[")[0].strip()
 
-        tables = post.find_all("table")
+        if (title.find("[") + 1) and (title.find("]") + 1):
 
-        for table in tables:
+            role = title[title.index("[") : title.index("]")]
+            
+            if any(s in role for s in search_for):
 
-            rows = table.find_all("tr")
+                tables = post.find_all("table")
 
-            for row in rows[1:]:
+                for table in tables:
 
-                cols = row.find_all("td")
+                    rows = table.find_all("tr")
 
-                if len(cols) >= 2:
+                    for row in rows[1:]:
 
-                    roll = cols[0].text.strip()
-                    name = cols[1].text.strip()
+                        cols = row.find_all("td")
 
-                    data.append({
-                        "Company": company,
-                        "Roll": roll,
-                        "Name": name
-                    })
+                        if len(cols) >= 2:
+
+                            roll = cols[0].text.strip()
+                            name = cols[1].text.strip()
+
+                            data.append({
+                                "Company": company,
+                                "Roll": roll,
+                                "Name": name
+                            })
 
 df = pd.DataFrame(data)
 
